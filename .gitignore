@@ -32,3 +32,8 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+# Compiled binary (go build on Mac/Linux has no extension)
+/bookshelf-api
+
+# macOS
+.DS_Store
