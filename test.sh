@@ -124,5 +124,20 @@ run "22. Wrong method: PUT /books (expect 405 + Allow header)" \
 run "23. Server still alive? List books (expect 200)" \
   curl -s -i "$BASE/books"
 
+run "List is wrapped (expect {\"data\": [...]})" \
+  curl -s "$BASE/books"
+
+run "Filter with no match (expect {\"data\": []}, NOT null)" \
+  curl -s "$BASE/books?author=Nobody"
+
+run "New book has created_at in RFC 3339 format (expect 201)" \
+  curl -s -i -X POST "$BASE/books" -H "$JSON" -d '{"title":"Emma","author":"Jane Austen"}'
+
+run "Wrong method is JSON now (expect 405 + Allow header + JSON body)" \
+  curl -s -i -X PUT "$BASE/books" -H "$JSON" -d '{}'
+
+run "Unknown URL is JSON now (expect 404 + JSON body)" \
+  curl -s -i "$BASE/nope"
+
 echo
 echo "✅ All tests finished."
