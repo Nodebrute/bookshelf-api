@@ -2,9 +2,6 @@ package main
 
 import (
 	"cmp"
-	"encoding/json"
-	"errors"
-	"mime"
 	"net/http"
 	"slices"
 	"strconv"
@@ -46,22 +43,8 @@ func getBooks(w http.ResponseWriter, r *http.Request) {
 }
 
 func createBook(w http.ResponseWriter, r *http.Request) {
-	contentType := r.Header.Get("Content-Type")
-	mediaType, _, err := mime.ParseMediaType(contentType)
-	if err != nil || mediaType != "application/json" {
-		writeJSON(w, http.StatusUnsupportedMediaType, ResponseError{Error: "Content-Type must be application/json"})
-		return
-	}
-	// limit the body size so nobody can send 5 gb request
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) //1 Mb
 	var in CreateBookInput
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		var maxErr *http.MaxBytesError
-		if errors.As(err, &maxErr) {
-			writeJSON(w, http.StatusRequestEntityTooLarge, ResponseError{Error: "body must be 1MB or smaller"})
-			return
-		}
-		writeJSON(w, http.StatusBadRequest, ResponseError{Error: "invalid json body"})
+	if !decodeJSON(w, r, &in) {
 		return
 	}
 	in.Title = strings.TrimSpace(in.Title)
@@ -125,23 +108,10 @@ func deleteBook(w http.ResponseWriter, r *http.Request) {
 }
 
 func updateBook(w http.ResponseWriter, r *http.Request) {
-	contentType := r.Header.Get("Content-Type")
-	mediaType, _, err := mime.ParseMediaType(contentType)
-	if err != nil || mediaType != "application/json" {
-		writeJSON(w, http.StatusUnsupportedMediaType, ResponseError{Error: "Content-Type must be application/json"})
-		return
-	}
+
 	id := r.PathValue("id")
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20) //1Mb
 	var in UpdateBookInput
-	//Decoding the request
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		var maxErr *http.MaxBytesError
-		if errors.As(err, &maxErr) {
-			writeJSON(w, http.StatusRequestEntityTooLarge, ResponseError{Error: "body must be 1MB or smaller"})
-			return
-		}
-		writeJSON(w, http.StatusBadRequest, ResponseError{Error: "invalid json"})
+	if !decodeJSON(w, r, &in) {
 		return
 	}
 

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"net/http"
 	"time"
 )
 
@@ -33,9 +32,4 @@ type idemEntry struct {
 	fingerprint string    //what the request body was
 	book        Book      //what we created
 	createdAt   time.Time //for expiring old keys
-}
-
-type captureWriter struct {
-	header http.Header
-	status int
 }
