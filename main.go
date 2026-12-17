@@ -5,12 +5,16 @@ import (
 	"net/http"
 )
 
-func main() {
+func newRouter() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /books/{id}", getBook)
 	mux.HandleFunc("GET /books", getBooks)
 	mux.HandleFunc("POST /books", createBook)
 	mux.HandleFunc("DELETE /books/{id}", deleteBook)
 	mux.HandleFunc("PATCH /books/{id}", updateBook)
-	log.Fatal(http.ListenAndServe(":8080", jsonFallback(mux)))
+	return jsonFallback(mux)
+}
+
+func main() {
+	log.Fatal(http.ListenAndServe(":8080", newRouter()))
 }
